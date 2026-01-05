@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Galeri Cinta Kita ❤️</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="hearts-bg" id="heartsContainer"></div>
+    
+    <div class="container">
+        <div class="header">
+            <h1>Galeri Cinta Kita</h1>
+            <div class="heart-icon">💕</div>
+            <p class="subtitle">Setiap foto adalah kenangan yang tak terlupakan</p>
+        </div>
+
+        <div class="upload-section">
+            <p style="color: #555; font-size: 1.1em; margin-bottom: 20px;">
+                Upload foto-foto kenangan indah kita bersama 📸
+            </p>
+            <button class="upload-btn" onclick="document.getElementById('fileInput').click()">
+                ➕ Tambah Foto
+            </button>
+            <input type="file" id="fileInput" accept="image/*" multiple onchange="handleFiles(this.files)">
+        </div>
+
+        <div id="gallery" class="gallery"></div>
+
+        <div id="emptyState" class="empty-state">
+            <div class="empty-state-icon">📷</div>
+            <h2>Belum Ada Foto</h2>
+            <p>Mulai upload foto-foto kenangan indah kalian!</p>
+        </div>
+
+        <div class="love-counter">
+            <p class="counter-text">Kenangan yang sudah tersimpan:</p>
+            <div class="counter-number" id="photoCount">0</div>
+            <p class="counter-text">momen berharga 💖</p>
+        </div>
+    </div>
+
+    <script>
+        let photos = [];
+
+        // Create floating hearts
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.className = 'heart';
+            heart.innerHTML = '❤️';
+            heart.style.left = Math.random() * 100 + '%';
+            heart.style.animationDuration = (Math.random() * 3 + 4) + 's';
+            heart.style.animationDelay = Math.random() * 2 + 's';
+            document.getElementById('heartsContainer').appendChild(heart);
+            
+            setTimeout(() => {
+                heart.remove();
+            }, 7000);
+        }
+
+        setInterval(createHeart, 500);
+
+        // Handle file upload
+        function handleFiles(files) {
+            for (let file of files) {
+                if (file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        photos.push({
+                            id: Date.now() + Math.random(),
+                            url: e.target.result,
+                            caption: ''
+                        });
+                        renderGallery();
+                    };
+                    reader.readAsDataURL(file);
+                }
+            }
+        }
+
+        // Render gallery
+        function renderGallery() {
+            const gallery = document.getElementById('gallery');
+            const emptyState = document.getElementById('emptyState');
+            const photoCount = document.getElementById('photoCount');
+
+            if (photos.length === 0) {
+                gallery.innerHTML = '';
+                emptyState.style.display = 'block';
+                photoCount.textContent = '0';
+                return;
+            }
+
+            emptyState.style.display = 'none';
+            photoCount.textContent = photos.length;
+
+            gallery.innerHTML = photos.map(photo => `
+                <div class="photo-card">
+                    <div class="photo-wrapper">
+                        <img src="${photo.url}" alt="Kenangan Kita">
+                    </div>
+                    <div class="photo-caption">
+                        <input 
+                            type="text" 
+                            placeholder="Tulis caption kenangan ini..." 
+                            value="${photo.caption}"
+                            onchange="updateCaption('${photo.id}', this.value)"
+                        >
+                        <button class="delete-btn" onclick="deletePhoto('${photo.id}')">
+                            🗑️ Hapus
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Update caption
+        function updateCaption(id, caption) {
+            const photo = photos.find(p => p.id == id);
+            if (photo) {
+                photo.caption = caption;
+            }
+        }
+
+        // Delete photo
+        function deletePhoto(id) {
+            photos = photos.filter(p => p.id != id);
+            renderGallery();
+        }
+
+        // Initial render
+        renderGallery();
+    </script>
+</body>
+</html>
